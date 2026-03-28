@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "YMVjSrlvDbQ=",
+  "success": true,
+  "projectFilePath": "/Users/jayjorgensen/Library/CloudStorage/OneDrive-Personal/School/2026.2 - Winter/cse325/CSE325-ConnectFour/ConnectFour/ConnectFour.csproj",
+  "expectedPackageFiles": [
+    "/Users/jayjorgensen/.nuget/packages/microsoft.netcore.app.ref/9.0.13/microsoft.netcore.app.ref.9.0.13.nupkg.sha512",
+    "/Users/jayjorgensen/.nuget/packages/microsoft.aspnetcore.app.ref/9.0.13/microsoft.aspnetcore.app.ref.9.0.13.nupkg.sha512",
+    "/Users/jayjorgensen/.nuget/packages/microsoft.netcore.app.host.osx-arm64/9.0.13/microsoft.netcore.app.host.osx-arm64.9.0.13.nupkg.sha512"
+  ],
+  "logs": []
+}

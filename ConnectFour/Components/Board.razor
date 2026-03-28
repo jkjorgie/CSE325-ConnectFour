@@ -1,0 +1,163 @@
+@inject GameState State
+@using System.Drawing
+
+<div style="display: flex; align-items: flex-start; gap: 2em; --board-bg: @ColorTranslator.ToHtml(BoardColor); --player1: @ColorTranslator.ToHtml(Player1Color); --player2: @ColorTranslator.ToHtml(Player2Color);">
+
+    <div>
+        <nav>
+            @for (byte i = 0; i < 7; i++)
+            {
+                var col = i;
+                <span title="Click to play a piece" @onclick="() => PlayPiece(col)">🔽</span>
+            }
+        </nav>
+
+        <article>
+            @winnerMessage  <button style="@ResetStyle" @onclick="ResetGame">Reset the game</button>
+            <br />
+            <span class="alert-danger">@errorMessage</span>
+            <span class="alert-info">@CurrentTurn</span>
+        </article>
+
+        <div>
+           <div class="board">
+              @for (var i = 0; i < 42; i++)
+              {
+                 <span class="container">
+                    <span></span>
+                 </span>
+              }
+           </div>
+           @for (var i = 0; i < 42; i++)
+           {
+              <span class="@pieces[i]"></span>
+           }
+        </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 1em; padding-top: 1em;">
+        <div>
+            <label style="display: block; font-weight: bold; margin-bottom: 0.25em;">Player 1 Color</label>
+            <div style="display: flex; align-items: center; gap: 0.5em;">
+                <div style="width: 1.5em; height: 1.5em; border-radius: 50%; background-color: @ColorTranslator.ToHtml(Player1Color); border: 1px solid #ccc;"></div>
+                <input type="text" maxlength="7" value="@player1Hex"
+                       @onchange="UpdatePlayer1Color"
+                       style="width: 7em; font-family: monospace;"
+                       placeholder="#rrggbb" />
+            </div>
+            @if (!string.IsNullOrEmpty(player1Error))
+            {
+                <span class="alert-danger" style="font-size: 0.8em;">@player1Error</span>
+            }
+        </div>
+
+        <div>
+            <label style="display: block; font-weight: bold; margin-bottom: 0.25em;">Player 2 Color</label>
+            <div style="display: flex; align-items: center; gap: 0.5em;">
+                <div style="width: 1.5em; height: 1.5em; border-radius: 50%; background-color: @ColorTranslator.ToHtml(Player2Color); border: 1px solid #ccc;"></div>
+                <input type="text" maxlength="7" value="@player2Hex"
+                       @onchange="UpdatePlayer2Color"
+                       style="width: 7em; font-family: monospace;"
+                       placeholder="#rrggbb" />
+            </div>
+            @if (!string.IsNullOrEmpty(player2Error))
+            {
+                <span class="alert-danger" style="font-size: 0.8em;">@player2Error</span>
+            }
+        </div>
+    </div>
+
+</div>
+
+@code {
+    private string[] pieces = new string[42];
+    private string winnerMessage = string.Empty;
+    private string errorMessage = string.Empty;
+    private string player1Hex = string.Empty;
+    private string player2Hex = string.Empty;
+    private string player1Error = string.Empty;
+    private string player2Error = string.Empty;
+
+    [Parameter]
+    public Color BoardColor { get; set; } = ColorTranslator.FromHtml("yellow");
+
+    [Parameter]
+    public Color Player1Color { get; set; } = ColorTranslator.FromHtml("red");
+
+    [Parameter]
+    public Color Player2Color { get; set; } = ColorTranslator.FromHtml("blue");
+
+    private string CurrentTurn => (winnerMessage == string.Empty) ? $"Player {State.PlayerTurn}'s Turn" : "";
+    private string ResetStyle => (winnerMessage == string.Empty) ? "display: none;" : "";
+
+    private void UpdatePlayer1Color(ChangeEventArgs e)
+    {
+        var input = e.Value?.ToString() ?? string.Empty;
+        if (!input.StartsWith("#")) input = "#" + input;
+        try
+        {
+            Player1Color = ColorTranslator.FromHtml(input);
+            player1Hex = ColorTranslator.ToHtml(Player1Color);
+            player1Error = string.Empty;
+        }
+        catch
+        {
+            player1Error = "Invalid hex code.";
+        }
+    }
+
+    private void UpdatePlayer2Color(ChangeEventArgs e)
+    {
+        var input = e.Value?.ToString() ?? string.Empty;
+        if (!input.StartsWith("#")) input = "#" + input;
+        try
+        {
+            Player2Color = ColorTranslator.FromHtml(input);
+            player2Hex = ColorTranslator.ToHtml(Player2Color);
+            player2Error = string.Empty;
+        }
+        catch
+        {
+            player2Error = "Invalid hex code.";
+        }
+    }
+
+    private void PlayPiece(byte col)
+    {
+        errorMessage = string.Empty;
+        try
+        {
+            var player = State.PlayerTurn;
+            var turn = State.CurrentTurn;
+            var landingRow = State.PlayPiece(col);
+            pieces[turn] = $"player{player} col{col} drop{landingRow}";
+        }
+        catch (ArgumentException ex)
+        {
+            errorMessage = ex.Message;
+        }
+
+        winnerMessage = State.CheckForWin() switch
+        {
+            GameState.WinState.Player1_Wins => "Player 1 Wins!",
+            GameState.WinState.Player2_Wins => "Player 2 Wins!",
+            GameState.WinState.Tie => "It's a tie!",
+            _ => ""
+        };
+    }
+
+    void ResetGame()
+    {
+        State.ResetBoard();
+        winnerMessage = string.Empty;
+        errorMessage = string.Empty;
+        pieces = new string[42];
+    }
+
+    protected override void OnInitialized()
+    {
+        State.ResetBoard();
+        player1Hex = ColorTranslator.ToHtml(Player1Color);
+        player2Hex = ColorTranslator.ToHtml(Player2Color);
+    }
+}
